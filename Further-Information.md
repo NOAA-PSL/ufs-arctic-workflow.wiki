@@ -3,7 +3,7 @@ More Guides
 
 Generating ESMF mesh from MOM6 mask file
 ----------------------------------------
-This is for generating the meshes necessary to run with MOM6 in UFS based on existing MOM6 grid files. These have already been generated for the Arctic MOM6 mesh used in [Accessing Existing Test Cases (Ursa)](#accessing-existing-test-cases-ursa). 
+This is for generating the meshes necessary to run with MOM6 in UFS based on existing MOM6 grid files. These have already been generated for the Arctic MOM6 mesh. 
 1. Find the required files in `workflow/mesh` 
 2. Copy both files to the directory containing an ocean mask file.
 * *Note*: This requires an `ocean_mask.nc` file containing longitude and latitude variables `x(ny,nx)` and `y(ny,nx)`, respectively. 
@@ -14,7 +14,7 @@ This is for generating the meshes necessary to run with MOM6 in UFS based on exi
 
 Generating a MOM6 Mask File
 ---------------------------
-This can be used if you do not have a MOM6 mesh or need to generate a new mesh with different parameters. A MOM6 mask file has already been generated for the Arctic MOM6 mesh used in [Accessing Existing Test Cases (Ursa)](#accessing-existing-test-cases-ursa). 
+This can be used if you do not have a MOM6 mesh or need to generate a new mesh with different parameters. A MOM6 mask file has already been generated for the Arctic MOM6 mesh. 
 1. Use [FRE-NCtools](https://github.com/NOAA-GFDL/FRE-NCtools.git) command:
 `make_quick_mosaic --input_mosaic input_mosaic.nc [--mosaic_name mosaic_name] [--ocean_topog ocean_topog.nc] [--sea_level #] [--reproduce_siena] [--land_frac_file frac_file] [--land_frac_field frac_field]`
 2. Make note of the sea level chosen in this step! 0 is the default if it is not specified. You will need to make sure this value is consistent with `MASKING_DEPTH` variable in `MOM_input`
