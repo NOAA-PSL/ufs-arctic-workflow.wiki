@@ -19,13 +19,16 @@ srun --account ufs-artic -n 1 make_solo_mosaic --num_tiles 1 --dir files/
 srun --account ufs-artic -n 1 make_quick_mosaic --input_mosaic files/solo_mosaic.nc --ocean_topog files/ocean_topog.nc --sea_level 1.0
 ```
 
+(***NOTE***: Whatever value is used for `sea_level` here MUST match `MINIMUM_DEPTH` in your `MOM_input` file. MOM6 generates its mask internally and the coupler will check if that mask matches the one in the ESMF grid generated from the mask file generated here. If it doesn't match, it will crash.)
+
 ## Generating the ESMF grid
+0. Generate a mask file following the previous instructions first. 
 1. Go to mesh scripts in workflow (ufs-arctic-workflow/workflow/mesh) and link to all ocean grid files INCLUDING MASK.
-2. Make sure supergrid file is named `ocean_hgrid.nc`:
+2. If needed, name the supergrid file to `ocean_hgrid.nc`:
 ```
 mv horizontal_grid.nc ocean_hgrid.nc
 ```
-3. Make sure center coordinates (`x(ny, nx)` and `y(ny, nx)` are in the mask file:
+3. If needed, place center coordinates (`x(ny, nx)` and `y(ny, nx)` into the mask file:
 ```
 python add_center_coords.py
 ```
