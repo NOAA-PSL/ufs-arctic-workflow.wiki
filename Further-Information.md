@@ -1,26 +1,42 @@
-More Guides
-===========
+# More Guides
 
-Generating ESMF mesh from MOM6 mask file
-----------------------------------------
-This is for generating the meshes necessary to run with MOM6 in UFS based on existing MOM6 grid files. These have already been generated for the Arctic MOM6 mesh. 
-1. Find the required files in `workflow/mesh` 
-2. Copy both files to the directory containing an ocean mask file.
-* *Note*: This requires an `ocean_mask.nc` file containing longitude and latitude variables `x(ny,nx)` and `y(ny,nx)`, respectively. 
-* If you have these variables but with different names, edit the `gen_scrip.ncl` file lines 42 and 48 to the correct variable names.
-* If your mask file does not contain any center coordinates, you can add them from the `ocean_hgrid.nc` file by running the python script `add_center_coords.py`.
-3. Edit `mesh_gen_job.sh` as needed, then run the code.
-`sbatch mesh_gen_job.sh`
+## How to generate ocean mask file from supergrid and topography
+1. Download and compile [FRE-NCtools](https://github.com/NOAA-GFDL/FRE-NCtools.git) (If you have trouble with the final `make install` option that is fine, just go to `FRE-NCtools/build/bin/` to access the executables directly)
+2. Obtain the following ocean grid files:
+  - `ocean_topog.nc      # Contains depth information`
+  - `horizontal_grid.nc  # Supergrid file must have this name`
+3. If needed, add `ntiles` to the horizontal grid:
+```
+ncap2 -O -s 'defdim("ntiles",1)' horizontal_grid.nc horizontal_grid.nc
+```
+4. Generate a solo mosaic with FRE-NCtools:
+```
+srun --account ufs-artic -n 1 make_solo_mosaic --num_tiles 1 --dir files/
+```
+5. Move the file `solo_mosaic.nc` in with the other two grid files
+6. Generate the mask file:
+```
+srun --account ufs-artic -n 1 make_quick_mosaic --input_mosaic files/solo_mosaic.nc --ocean_topog files/ocean_topog.nc --sea_level 1.0
+```
 
-Generating a MOM6 Mask File
----------------------------
-This can be used if you do not have a MOM6 mesh or need to generate a new mesh with different parameters. A MOM6 mask file has already been generated for the Arctic MOM6 mesh. 
-1. Use [FRE-NCtools](https://github.com/NOAA-GFDL/FRE-NCtools.git) command:
-`make_quick_mosaic --input_mosaic input_mosaic.nc [--mosaic_name mosaic_name] [--ocean_topog ocean_topog.nc] [--sea_level #] [--reproduce_siena] [--land_frac_file frac_file] [--land_frac_field frac_field]`
-2. Make note of the sea level chosen in this step! 0 is the default if it is not specified. You will need to make sure this value is consistent with `MASKING_DEPTH` variable in `MOM_input`
+## Generating the ESMF grid
+1. Go to mesh scripts in workflow (ufs-arctic-workflow/workflow/mesh) and link to all ocean grid files INCLUDING MASK.
+2. Make sure supergrid file is named `ocean_hgrid.nc`:
+```
+mv horizontal_grid.nc ocean_hgrid.nc
+```
+3. Make sure center coordinates (`x(ny, nx)` and `y(ny, nx)` are in the mask file:
+```
+python add_center_coords.py
+```
+4. Edit the mesh generation script for slurm account, output/input file names, etc
+5. Run mesh generation script:
+```
+sbatch mesh_gen_job.sh
+```
+6. Move final output file (`$OUTFILE`) to your grid directory!
 
-Notes on Running with CICE6
-===========================
+## Notes on Running with CICE6
 Currently, the CICE6 test configuration is still a work in progress. Some of the considerations made when setting up the working test case:
 * To avoid using the aoflux coupling in runs, the atmosphere needs to fully cover the ocn/ice grid
 * The atmosphere->ocn/ice mapping leads to failure unless mapping types in ufs coupling are switched to `mapbilnr_nstod`. [This fork of the UFS Weather Model](https://github.com/kristinbarton/ufs-weather-model) has a `ufs.arctic` coupling mode which accomplishes this.
@@ -30,8 +46,7 @@ Currently, the CICE6 test configuration is still a work in progress. Some of the
 
 See [this UFS Github Discussion](https://github.com/ufs-community/ufs-weather-model/discussions/2657) for more information on some of the errors encountered in setting up the configuration.
 
-Generating CICE6 grid files
----------------------------
+### Generating CICE6 grid files
 **This may result in a file with all `NaN`s for the mask. If that happens, copy the mask from the ocean files into the ice files.**
 
 The following grid files are needed to run CICE6:
